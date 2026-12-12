@@ -1,22 +1,27 @@
 <h1 align="center">EFIR Studio</h1>
 
 <p align="center">
+  <img alt="Неоновая кинолента превращается в звуковую волну" src="docs/media/efir-cover.jpg">
+</p>
+
+<p align="center">
   Локальная студия коротких роликов. Собирайте видео из своих сцен или создавайте вертикальный MP4 из промпта со сценарием, движением камеры, озвучкой и звуками.
 </p>
 
 <p align="center">
-  <a href="docs/releases/v0.2/RELEASE_CHECKLIST.md"><img alt="Версия v0.2, пилот" src="https://img.shields.io/badge/EFIR-v0.2%20pilot-6357B7?style=for-the-badge"></a>
-  <a href="#запуск-на-windows"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-326C98?style=for-the-badge&amp;logo=python&amp;logoColor=white"></a>
-  <a href="docs/releases/v0.2/AI_SETUP_GUIDE.md"><img alt="Ollama локально" src="https://img.shields.io/badge/Ollama-local-375D54?style=for-the-badge&amp;logo=ollama&amp;logoColor=white"></a>
-  <a href="#материалы-и-сохранение"><img alt="FFmpeg и MP4" src="https://img.shields.io/badge/FFmpeg-MP4-38784E?style=for-the-badge&amp;logo=ffmpeg&amp;logoColor=white"></a>
-  <a href="LICENSE"><img alt="Лицензия MIT" src="https://img.shields.io/badge/License-MIT-6B5969?style=for-the-badge"></a>
+  <a href="docs/releases/v0.2/RELEASE_CHECKLIST.md"><img alt="Версия v0.2, пилот" src="https://img.shields.io/badge/EFIR-v0.2%20pilot-7A43CF?style=for-the-badge&amp;labelColor=471F8A"></a>
+  <a href="#запуск-на-windows"><img alt="Python 3.11+" src="https://img.shields.io/badge/Python-3.11%2B-106CA6?style=for-the-badge&amp;labelColor=094A72&amp;logo=python&amp;logoColor=white"></a>
+  <a href="docs/releases/v0.2/AI_SETUP_GUIDE.md"><img alt="Ollama локально" src="https://img.shields.io/badge/Ollama-local-AB287C?style=for-the-badge&amp;labelColor=751453&amp;logo=ollama&amp;logoColor=white"></a>
+  <a href="#материалы-и-сохранение"><img alt="FFmpeg и MP4" src="https://img.shields.io/badge/FFmpeg-MP4-007B6E?style=for-the-badge&amp;labelColor=07574F&amp;logo=ffmpeg&amp;logoColor=white"></a>
+  <a href="LICENSE"><img alt="Лицензия MIT" src="https://img.shields.io/badge/License-MIT-B44E13?style=for-the-badge&amp;labelColor=803503"></a>
 </p>
 
 <p align="center">
   <a href="#запуск-на-windows">Запуск</a> ·
   <a href="#ролик-из-промпта">Ролик из промпта</a> ·
   <a href="#локальный-api">API и Postman</a> ·
-  <a href="docs/university/SUBMISSION_18_DEC.md">Учебный комплект</a>
+  <a href="docs/university/SUBMISSION_18_DEC.md">Учебный комплект</a> ·
+  <a href="#релизы">Релизы</a>
 </p>
 
 <p align="center">
@@ -96,5 +101,9 @@ python -m unittest discover -s tests -v
 Порог покрытия, CLI E2E, ручные сценарии и нагрузочные измерения собраны в [учебном комплекте](docs/university/README.md). Headless-версию CLI можно запускать в [Docker Compose](docs/university/DOCKER_REPORT.md), включая экспорт в каталог на компьютере. Настольный интерфейс запускается нативно.
 
 Материалы для преподавателя: [учебный GitLab](https://vcs.uni-dubna.ru/KAV.24/efir-studio), [GitLab CI/CD](docs/university/GITLAB_CICD_REPORT.md) и [команды для защиты](docs/university/DEFENSE_GUIDE.md).
+
+## Релизы
+
+Выпуски на обеих площадках создаются по тегам версии после прохождения CI. Для каждого выпуска доступны исходники и список изменений. Модели и внешние движки устанавливаются отдельно. [GitHub Releases](https://github.com/KoznovaAV/efir-studio/releases) · [GitLab Releases](https://vcs.uni-dubna.ru/KAV.24/efir-studio/-/releases) · [Журнал изменений](CHANGELOG.md) · [Как выпустить версию](docs/releases/RELEASING.md).
 
 Код EFIR опубликован под [MIT](LICENSE). FFmpeg устанавливается или запускается отдельно по условиям его сборки.

@@ -9,9 +9,9 @@ install_wheels() {
 setup_media() {
     if [ "${EFIR_CI_TOOLS_READY:-}" = 1 ]; then return; fi
     apt-get update -qq
-    apt-get install -y --no-install-recommends xvfb xauth tk
-    install_wheels unittest-xml-reporting==3.2.0 coverage==7.13.5 imageio-ffmpeg==0.6.0
-    EFIR_FFMPEG=$(python -c 'import imageio_ffmpeg; print(imageio_ffmpeg.get_ffmpeg_exe())')
+    apt-get install -y --no-install-recommends xvfb xauth tk ffmpeg fonts-dejavu-core
+    install_wheels unittest-xml-reporting==3.2.0 coverage==7.13.5 numpy==2.2.6
+    EFIR_FFMPEG=$(command -v ffmpeg)
     EFIR_TEST_DESKTOP=1
     export EFIR_FFMPEG EFIR_TEST_DESKTOP
 }
@@ -36,6 +36,7 @@ case "${1:-}" in
         xvfb-run -a python -m xmlrunner discover -s tests -p test_entry_points.py -v -o reports/qa/junit
         xvfb-run -a python -m xmlrunner discover -s tests -p test_desktop.py -v -o reports/qa/junit
         xvfb-run -a python -m xmlrunner discover -s tests -p test_workspace.py -v -o reports/qa/junit
+        python -m xmlrunner discover -s tests -p test_film_integration.py -v -o reports/qa/junit
         ;;
     e2e)
         setup_media
