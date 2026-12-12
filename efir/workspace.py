@@ -9,11 +9,12 @@ import tkinter as tk
 from tkinter import filedialog, simpledialog, ttk
 
 from .assistant import Ollama, decision, preview_text, proposals, propose
+from .cinema import generate_film
 from .desktop import Studio
 from .jobs import ACTIVE, Queue as ProjectQueue, run_one
 from .project import AUDIO, EfirError
 from .store import StudioProject, export_file, migrate
-from .tts import Piper
+from .tts import configured as configured_tts
 
 
 JOB_STATES = dict(zip(
@@ -72,6 +73,7 @@ class Workspace(Studio):
         self.model = ttk.Entry(model, width=19)
         self.model.insert(0, os.environ.get("EFIR_OLLAMA_MODEL", "qwen3:4b"))
         self.model.pack(side="left", padx=6)
+        self.film_button = self._button(model, "Создать ролик", self.make_film)
 
         ttk.Label(details, text="Сцены").pack(anchor="w")
         table = ttk.Frame(details, height=200)
@@ -129,6 +131,7 @@ class Workspace(Studio):
 
     def chat_controls(self):
         self.enabled(self.ask_button, isinstance(self.project, StudioProject) and not self.busy)
+        self.enabled(self.film_button, not self.busy and not self.closing)
         plan = self.pending()
         self.enabled(self.apply_button, plan and plan["revision"] == self.project.revision and not self.busy)
         self.enabled(self.reject_button, plan and not self.busy)
@@ -138,6 +141,10 @@ class Workspace(Studio):
 
     def set_project(self, project):
         super().set_project(project)
+        movie = project.inside("film.mp4")
+        if movie.is_file() and project.inside("script.json").is_file():
+            self.last_output = movie
+            self.enabled(self.output_button, True)
         if project.root not in self.recent:
             self.recent.append(project.root)
             self.library.insert("end", project.title)
@@ -208,6 +215,18 @@ class Workspace(Studio):
         except (EfirError, OSError) as error:
             self.error(error)
 
+    def make_film(self):
+        try:
+            engine = Ollama(self.model.get().strip())
+            request = self.prompt.get("1.0", "end-1c")
+            if not request.strip():
+                raise EfirError("Опишите в чате сюжет короткого ролика.")
+            self.start_work(lambda: generate_film(
+                engine, request, progress=lambda text: self.work.put((None, "progress", text))),
+                kind="film")
+        except (EfirError, OSError) as error:
+            self.error(error)
+
     def resolve_plan(self, accept):
         try:
             project, plan = self.studio_project(), self.pending()
@@ -215,7 +234,7 @@ class Workspace(Studio):
                 def apply():
                     recipe = None
                     if accept and any(op["op"] == "voice" for op in json.loads(plan["operations"])):
-                        recipe = Piper.configured().recipe
+                        recipe = configured_tts().recipe
                     return decision(project, plan["id"], accept=accept, recipe=recipe)
                 self.start_work(apply)
         except (EfirError, OSError) as error:
@@ -227,9 +246,21 @@ class Workspace(Studio):
         except Empty:
             pass
         else:
+            if kind == "progress":
+                if not self.closing:
+                    self.status.set(payload)
+                self.window.after(150, self.service)
+                return
             self.busy = False
             if kind == "error":
                 self.status.set(str(payload))
+            elif kind == "film":
+                try:
+                    self.set_project(StudioProject.open(payload))
+                    self.prompt.delete("1.0", "end")
+                    self.status.set("Ролик готов. Нажмите «Открыть MP4».")
+                except (EfirError, OSError) as error:
+                    self.status.set(str(error))
             elif kind == "open":
                 self.set_project(payload)
             elif kind == "backup":
@@ -275,13 +306,7 @@ class Workspace(Studio):
                     self.tasks.insert("", 0, iid=job_id, values=values)
         pending = [job for job in jobs if job["state"] in ACTIVE]
         if pending and not self.busy and not self.closing:
-            def work():
-                try:
-                    engine = Piper.configured() if pending[-1]["kind"] == "voice" else None
-                except EfirError:
-                    engine = None
-                return run_one(project, tts=engine)
-            self.start_work(work)
+            self.start_work(lambda: run_one(project, resolve_tts=configured_tts))
 
     def task_action(self, action):
         try:
@@ -308,7 +333,7 @@ class Workspace(Studio):
             project, scene = self.studio_project(), self.selected()
             if scene:
                 self.start_work(lambda: ProjectQueue(project).enqueue("voice", scene_id=scene,
-                                                                      recipe=Piper.configured().recipe))
+                                                                      recipe=configured_tts().recipe))
         except (EfirError, OSError) as error:
             self.error(error)
 

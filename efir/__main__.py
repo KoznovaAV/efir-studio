@@ -60,6 +60,8 @@ def parser():
         command.add_argument("--overwrite", action="store_true")
     desktop = commands.add_parser("desktop", help="открыть настольное приложение")
     desktop.add_argument("project", nargs="?", type=Path)
+    api = commands.add_parser("serve-api", help="запустить локальный HTTP API планирования роликов")
+    api.add_argument("--model", help="имя локальной модели Ollama")
     studio_commands(commands)
     return root
 
@@ -90,6 +92,10 @@ def run(args):
     if args.command == "desktop":
         from .desktop import launch
         launch(args.project)
+        return
+    if args.command == "serve-api":
+        from .api import serve
+        serve(args.model)
         return
     if args.command == "init":
         format_class = StudioProject if args.sqlite else Project
@@ -176,7 +182,7 @@ def run_studio(args, project):
 
     from .assistant import Ollama, decision, preview_text, proposals, propose
     from .jobs import Queue, run_one
-    from .tts import Piper
+    from .tts import Piper, configured as configured_tts
 
     queue = Queue(project)
     match args.command:
@@ -199,14 +205,14 @@ def run_studio(args, project):
                 print(preview_text(project, operation))
         case "apply":
             pending = next((p for p in proposals(project) if p["id"] == args.proposal), None)
-            tts = Piper.configured() if pending and any(
+            tts = configured_tts() if pending and any(
                 op["op"] == "voice" for op in json.loads(pending["operations"])) else None
             revision, jobs = decision(project, args.proposal, accept=True, recipe=tts.recipe if tts else None)
             print(revision, *jobs)
         case "reject":
             decision(project, args.proposal, accept=False)
         case "voice":
-            print(queue.enqueue("voice", scene_id=args.scene, recipe=Piper.configured().recipe,
+            print(queue.enqueue("voice", scene_id=args.scene, recipe=configured_tts().recipe,
                                 regenerate=args.regenerate))
         case "queue-export":
             print(queue.enqueue("export", draft=args.draft))
@@ -214,7 +220,9 @@ def run_studio(args, project):
             for job in queue.jobs():
                 print(json.dumps(job, ensure_ascii=False))
         case "work":
-            print(run_one(project, tts=Piper.configured() if args.piper else None) or "Нет доступных задач.")
+            job = (run_one(project, tts=Piper.configured()) if args.piper
+                   else run_one(project, resolve_tts=configured_tts))
+            print(job or "Нет доступных задач.")
         case "cancel":
             queue.cancel(args.job)
         case "retry":

@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Сравнение голосов · EFIR Studio</title>
+  <link rel="stylesheet" href="voice-lab.css">
+  <script defer src="catalog.js"></script>
+  <script defer src="listening.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <p class="brand">EFIR Studio</p>
+    <h1>Сравнение голосов</h1>
+    <p class="hint">Прослушайте варианты одной реплики и оцените каждый. Все записи приведены к общей громкости.</p>
+  </header>
+  <p id="empty" class="panel" hidden>Аудиокаталог отсутствует. Откройте собранный набор прослушивания из отчёта EFIR.</p>
+  <div id="study" hidden>
+    <div class="toolbar">
+      <label>Набор<select id="scope"><option value="quick">Быстрый</option><option value="full">Полный · 36 фраз</option></select></label>
+      <label>Подготовка текста<select id="arm"><option value="auto">Нормализация и ударения</option><option value="raw">Исходный текст</option><option value="manual">Ручные ударения</option></select></label>
+      <label>Отображение<select id="visibility"><option value="blind">Слепое</option><option value="open">Названия голосов</option></select></label>
+      <label>Расшифровка<select id="transcribe"><option value="off">Показать текст</option><option value="on">Записать услышанное до сверки</option></select></label>
+    </div>
+    <section class="panel" aria-labelledby="phrase-title">
+      <h2 id="phrase-title">Реплика</h2>
+      <div class="toolbar">
+        <button id="prev">← Назад</button>
+        <label class="grow">Перейти к реплике<select id="case"></select></label>
+        <button id="next">Дальше →</button>
+      </div>
+      <p class="phrase" id="phrase"></p>
+      <p class="hint" id="progress" role="status"></p>
+    </section>
+    <div class="grid" id="samples" aria-label="Варианты реплики"></div>
+    <section class="panel" aria-labelledby="preferred-title">
+      <h2 id="preferred-title">Предпочтительный вариант</h2>
+      <div class="toolbar">
+        <label class="grow">Для этой реплики<select id="preferred"></select></label>
+        <button id="export" class="primary">Экспорт оценок JSON</button>
+        <label>Загрузить оценки<input id="import" type="file" accept="application/json,.json"></label>
+      </div>
+      <p id="save-status" class="hint" role="status"></p>
+    </section>
+  </div>
+</main>
+</body>
+</html>

@@ -164,12 +164,12 @@ class JobProgress:
         return not self.active
 
 
-def run_one(project, *, tts=None, timeout=3600, clock=time.time):
+def run_one(project, *, tts=None, resolve_tts=None, timeout=3600, clock=time.time):
     with project_lock(project.inside(".worker.lock")):
-        return _run_one(project, tts, timeout, clock)
+        return _run_one(project, tts, resolve_tts, timeout, clock)
 
 
-def _run_one(project, tts, timeout, clock):
+def _run_one(project, tts, resolve_tts, timeout, clock):
     queue = Queue(project, clock=clock)
     job = queue.claim(timeout)
     if job is None:
@@ -178,7 +178,8 @@ def _run_one(project, tts, timeout, clock):
     spec = json.loads(job["spec"])
     try:
         if job["kind"] == "voice":
-            _voice(queue, job, spec, progress, tts)
+            engine = resolve_tts(spec["recipe"].get("engine")) if resolve_tts else tts
+            _voice(queue, job, spec, progress, engine)
         else:
             _export(queue, job, spec, progress)
     except (EfirError, OSError, ValueError) as error:

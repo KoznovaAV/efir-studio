@@ -96,7 +96,7 @@ class WorkspaceTests(unittest.TestCase):
             self.pump(lambda: not studio.busy)
         self.assertIsNotNone(studio.project.background)
         fixture = VoiceFixture()
-        with patch("efir.workspace.Piper.configured", return_value=fixture):
+        with patch("efir.workspace.configured_tts", return_value=fixture):
             studio.voice()
             self.pump(lambda: not studio.busy and bool(studio.project.scenes[0].voice))
         self.assertEqual(fixture.calls, ["Эфир."])
@@ -217,7 +217,7 @@ class WorkspaceTests(unittest.TestCase):
         studio.open(self.project.root)
         queue = Queue(studio.project)
         task = queue.enqueue("voice", scene_id=scene.id, recipe=VoiceFixture.recipe)
-        with patch("efir.workspace.Piper.configured", side_effect=EfirError("Piper missing")):
+        with patch("efir.workspace.configured_tts", side_effect=EfirError("Piper missing")):
             self.pump(lambda: studio.task_rows.get(task, {}).get("state") == "failed")
         self.assertIsNone(studio.project.scenes[0].voice)
         studio.scenes.selection_set(scene.id)

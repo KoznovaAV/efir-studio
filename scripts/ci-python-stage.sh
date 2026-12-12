@@ -27,6 +27,8 @@ case "${1:-}" in
         python -m xmlrunner discover -s tests -p test_project.py -v -o reports/qa/junit
         python -m xmlrunner discover -s tests -p test_core_edges.py -v -o reports/qa/junit
         python -m xmlrunner discover -s tests -p test_studio.py -v -o reports/qa/junit
+        python -m xmlrunner discover -s tests -p test_cinema.py -v -o reports/qa/junit
+        python -m xmlrunner discover -s tests -p test_film_api.py -v -o reports/qa/junit
         ;;
     integration)
         setup_media

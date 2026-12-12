@@ -1,0 +1,243 @@
+{
+  "info": {
+    "name": "EFIR Studio · собственный локальный HTTP API",
+    "description": "Пять ручных кейсов для API планирования роликов EFIR Studio. Сначала запустите Ollama и `py -3.13 -m efir serve-api`.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "efirUrl",
+      "value": "http://127.0.0.1:8765",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "EF-01 · Готовность EFIR",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{efirUrl}}/api/health",
+          "host": [
+            "{{efirUrl}}"
+          ],
+          "path": [
+            "api",
+            "health"
+          ]
+        },
+        "description": "Запуск API подтверждается по полям status, service и version."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Тело соответствует контракту\", () => {",
+              "    const result = pm.response.json();",
+              "    pm.expect(result.status).to.eql(\"ok\");",
+              "    pm.expect(result.service).to.eql(\"efir-studio\");",
+              "    pm.expect(result.version).to.be.a(\"string\").and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "EF-02 · План фильма на 12 секунд",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"prompt\": \"Напиши хоррор на 12 секунд. Диспетчер слышит из рации свой голос за закрытой дверью.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{efirUrl}}/api/film/plan",
+          "host": [
+            "{{efirUrl}}"
+          ],
+          "path": [
+            "api",
+            "film",
+            "plan"
+          ]
+        },
+        "description": "Нужна установленная локальная модель Ollama. Проверяем структуру и длину плана. Реплики могут меняться."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"Тело соответствует контракту\", () => {",
+              "    const result = pm.response.json();",
+              "    pm.expect(result.title).to.be.a(\"string\").and.not.empty;",
+              "    pm.expect(result.seconds).to.eql(12);",
+              "    pm.expect(result.scenes).to.be.an(\"array\").with.lengthOf(3);",
+              "    pm.expect(result.scenes.reduce((n, scene) => n + scene.frames, 0)).to.eql(300);",
+              "    result.scenes.forEach(scene => {",
+              "        pm.expect(scene.speech).to.be.a(\"string\").and.not.empty;",
+              "        pm.expect(scene.camera).to.be.oneOf([\"intercom\", \"walk\", \"watch\", \"turn\", \"portrait\"]);",
+              "        pm.expect(scene.voice_id).to.be.oneOf([\"ru_m5\", \"ru_f2\"]);",
+              "        pm.expect(scene.sound).to.be.oneOf([\"hum\", \"steps\", \"radio\", \"impact\"]);",
+              "    });",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "EF-03 · Длительность вне диапазона",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"prompt\": \"Хоррор на 61 секунду\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{efirUrl}}/api/film/plan",
+          "host": [
+            "{{efirUrl}}"
+          ],
+          "path": [
+            "api",
+            "film",
+            "plan"
+          ]
+        },
+        "description": "Допустимая длительность 10–60 секунд."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 422\", () => pm.response.to.have.status(422));",
+              "pm.test(\"Тело соответствует контракту\", () => {",
+              "    const result = pm.response.json();",
+              "    pm.expect(result.error).to.include(\"от 10 до 60\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "EF-04 · Обрезанный JSON",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"prompt\":",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        },
+        "url": {
+          "raw": "{{efirUrl}}/api/film/plan",
+          "host": [
+            "{{efirUrl}}"
+          ],
+          "path": [
+            "api",
+            "film",
+            "plan"
+          ]
+        },
+        "description": "Тело специально обрезано. Сохраняйте его в таком виде."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 400\", () => pm.response.to.have.status(400));",
+              "pm.test(\"Тело соответствует контракту\", () => {",
+              "    const result = pm.response.json();",
+              "    pm.expect(result.error).to.include(\"корректный JSON\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": []
+    },
+    {
+      "name": "EF-05 · Неизвестный маршрут",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{efirUrl}}/api/film/missing",
+          "host": [
+            "{{efirUrl}}"
+          ],
+          "path": [
+            "api",
+            "film",
+            "missing"
+          ]
+        },
+        "description": "Проверяет ответ EFIR на неизвестный маршрут."
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"HTTP 404\", () => pm.response.to.have.status(404));",
+              "pm.test(\"Тело соответствует контракту\", () => {",
+              "    const result = pm.response.json();",
+              "    pm.expect(result.error).to.eql(\"Маршрут не найден.\");",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": []
+    }
+  ]
+}

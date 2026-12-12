@@ -1,0 +1,51 @@
+{
+  "date": "2026-12-10",
+  "client": "Python http.client",
+  "cases": [
+    {
+      "case": "PM-01",
+      "method": "GET",
+      "path": "/api/version",
+      "expected": 200,
+      "actual": 200,
+      "elapsed_ms": 89,
+      "status": "passed"
+    },
+    {
+      "case": "PM-02",
+      "method": "GET",
+      "path": "/api/tags",
+      "expected": 200,
+      "actual": 200,
+      "elapsed_ms": 135,
+      "status": "passed"
+    },
+    {
+      "case": "PM-03",
+      "method": "POST",
+      "path": "/api/chat",
+      "expected": 200,
+      "actual": 200,
+      "elapsed_ms": 8025,
+      "status": "passed"
+    },
+    {
+      "case": "PM-04",
+      "method": "POST",
+      "path": "/api/chat",
+      "expected": 404,
+      "actual": 404,
+      "elapsed_ms": 103,
+      "status": "passed"
+    },
+    {
+      "case": "PM-05",
+      "method": "POST",
+      "path": "/api/chat",
+      "expected": 400,
+      "actual": 400,
+      "elapsed_ms": 25,
+      "status": "passed"
+    }
+  ]
+}

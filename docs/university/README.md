@@ -1,5 +1,7 @@
 # Учебный комплект EFIR Studio
 
+К занятию **18 декабря** подготовлен [комплект по EFIR Studio v0.2](SUBMISSION_18_DEC.md) с IDEF0, десятью unit-тестами и коллекцией для собственного API. Ниже собраны материалы предыдущей итерации и общие отчёты.
+
 Итерация продолжает аудит v0.1. Объект проверки — локальное приложение сборки сцен, включая файловый проект, FFmpeg, CLI и нативное окно Tk.
 
 Для преподавателя: [учебный репозиторий](https://vcs.uni-dubna.ru/KAV.24/efir-studio), [список pipeline](https://vcs.uni-dubna.ru/KAV.24/efir-studio/-/pipelines), [сценарий защиты](DEFENSE_GUIDE.md).
@@ -10,6 +12,7 @@
 | Минимум 95% покрытия производственных строк | [Методика, порог и сравнение](COVERAGE_REPORT.md) |
 | E2E и разбор для преподавателя | [Тест-кейс](E2E_TEST_CASE.md), [объяснение кода](E2E_EXPLANATION.md) |
 | Ручное тестирование | [Кейсы и журнал выполнения](MANUAL_TEST_CASES.md) |
+| Ручные HTTP-тесты локального Ollama в v0.2 | [Коллекция Postman, инструкция и журнал](postman/README.md) |
 | Нагрузочное тестирование | [Методика и результаты](LOAD_TEST_REPORT.md) |
 | Docker и Compose | [Сборка, проверка и хранение данных](DOCKER_REPORT.md) |
 | GitLab CI/CD и GitHub Actions | [Pipeline и подключение репозитория](GITLAB_CICD_REPORT.md) |

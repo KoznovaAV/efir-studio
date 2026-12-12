@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Голоса проекта · Макет EFIR Studio</title>
+  <link rel="stylesheet" href="voice-lab.css">
+  <script defer src="catalog.js"></script>
+  <script defer src="voice-selection.js"></script>
+</head>
+<body>
+<main>
+  <header>
+    <p class="brand">EFIR Studio · интерактивный макет</p>
+    <h1>Голоса проекта</h1>
+    <p class="hint">ЭФИР 03:33 · назначения в этом макете действуют до закрытия страницы.</p>
+  </header>
+  <section class="panel" aria-labelledby="plan-title">
+    <h2 id="plan-title">План из чата</h2>
+    <p class="phrase">Диспетчер обнаруживает странный сигнал. Журналистка выясняет его происхождение, а неизвестный голос прерывает эфир.</p>
+    <div class="toolbar">
+      <label>Назначение голосов<select id="routing">
+        <option value="auto">Автоматическое</option><option value="mixed">Смешанное</option><option value="manual">Ручное</option>
+      </select></label>
+      <label>Каталог<select id="filter">
+        <option value="all">Все русские голоса</option><option value="male">Мужское звучание</option><option value="female">Женское звучание</option>
+      </select></label>
+    </div>
+    <p class="hint" id="routing-help"></p>
+  </section>
+  <section class="grid" id="actors" aria-label="Персонажи"></section>
+  <section class="panel">
+    <h2>Реплики сцены «Сигнал»</h2>
+    <div id="lines"></div>
+  </section>
+  <p class="hint gap" id="message" role="status"></p>
+</main>
+</body>
+</html>
