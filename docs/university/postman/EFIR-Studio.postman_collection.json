@@ -1,0 +1,422 @@
+{
+  "info": {
+    "name": "EFIR Studio · ручные HTTP-тесты Ollama",
+    "description": "Проверки HTTP-сервиса Ollama, который EFIR Studio использует для планирования. Запускайте запросы кнопкой Send по порядку. Сохранённые Examples получены прямым HTTP-прогоном.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://127.0.0.1:11434",
+      "type": "string"
+    },
+    {
+      "key": "model",
+      "value": "qwen3:4b",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "PM-01 · Версия локального Ollama",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/version",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "version"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Проверка содержимого', function () {",
+              "    pm.expect(pm.response.json().version).to.match(/^\\d+\\.\\d+\\.\\d+/);",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Фактический HTTP 200 · 10.12.2026",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/version",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "version"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "cookie": [],
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            }
+          ],
+          "body": "{\"version\":\"0.40.19\"}"
+        }
+      ]
+    },
+    {
+      "name": "PM-02 · Доступна локальная модель EFIR",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/api/tags",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "tags"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Проверка содержимого', function () {",
+              "    const available = pm.response.json().models;",
+              "    pm.expect(available.some(x => x.name === pm.collectionVariables.get('model') && x.size > 0 && !x.remote_host)).to.be.true;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Фактический HTTP 200 · 10.12.2026",
+          "originalRequest": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/tags",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "tags"
+              ]
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "cookie": [],
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            }
+          ],
+          "body": "{\"models\":[{\"name\":\"qwen3:4b\",\"model\":\"qwen3:4b\",\"modified_at\":\"2026-11-28T17:30:17.0547325+03:00\",\"size\":2497293931,\"digest\":\"359d7dd4bcdab3d86b87d73ac27966f4dbb9f5efdfcc75d34a8764a09474fae7\",\"details\":{\"parent_model\":\"\",\"format\":\"gguf\",\"family\":\"qwen3\",\"families\":[\"qwen3\"],\"parameter_size\":\"4.0B\",\"quantization_level\":\"Q4_K_M\",\"context_length\":262144,\"embedding_length\":2560,\"runner\":\"ggml\"},\"capabilities\":[\"completion\",\"tools\",\"thinking\"]}]}"
+        }
+      ]
+    },
+    {
+      "name": "PM-03 · План одной сцены в формате EFIR",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/chat",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "chat"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"model\": \"{{model}}\",\n  \"stream\": false,\n  \"think\": false,\n  \"keep_alive\": 0,\n  \"format\": {\n    \"type\": \"object\",\n    \"properties\": {\n      \"base_revision\": {\n        \"type\": \"integer\",\n        \"const\": 1\n      },\n      \"operations\": {\n        \"type\": \"array\",\n        \"minItems\": 1,\n        \"maxItems\": 24,\n        \"items\": {\n          \"anyOf\": [\n            {\n              \"type\": \"object\",\n              \"properties\": {\n                \"op\": {\n                  \"type\": \"string\",\n                  \"const\": \"add\"\n                },\n                \"title\": {\n                  \"type\": \"string\",\n                  \"maxLength\": 100\n                },\n                \"speech\": {\n                  \"type\": \"string\",\n                  \"maxLength\": 420\n                },\n                \"caption\": {\n                  \"type\": \"string\",\n                  \"maxLength\": 240\n                },\n                \"notes\": {\n                  \"type\": \"string\",\n                  \"maxLength\": 180\n                },\n                \"seconds\": {\n                  \"type\": \"number\",\n                  \"minimum\": 0.04,\n                  \"maximum\": 600.0\n                },\n                \"position\": {\n                  \"type\": \"integer\",\n                  \"minimum\": 1\n                }\n              },\n              \"required\": [\n                \"op\",\n                \"title\",\n                \"seconds\"\n              ],\n              \"additionalProperties\": false\n            }\n          ]\n        }\n      }\n    },\n    \"required\": [\n      \"base_revision\",\n      \"operations\"\n    ],\n    \"additionalProperties\": false\n  },\n  \"options\": {\n    \"seed\": 42,\n    \"temperature\": 0.25,\n    \"num_ctx\": 8192,\n    \"num_predict\": 500\n  },\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"Ты планировщик EFIR. Верни только JSON с base_revision и operations. Для создания сцены используй add с title, seconds, speech и caption.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Проект пуст, ревизия 1. Создай ровно одну сцену на 5 секунд. Диспетчер сообщает о неизвестном радиосигнале. Дай название, реплику и субтитр.\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 200', () => pm.response.to.have.status(200));",
+              "pm.test('Проверка содержимого', function () {",
+              "    const response = pm.response.json();",
+              "    pm.expect(response.done).to.equal(true);",
+              "    const plan = JSON.parse(response.message.content);",
+              "    pm.expect(plan.base_revision).to.equal(1);",
+              "    pm.expect(plan.operations).to.have.lengthOf(1);",
+              "    const scene = plan.operations[0];",
+              "    pm.expect(scene.op).to.equal('add');",
+              "    pm.expect(scene.seconds).to.equal(5);",
+              "    for (const field of ['title', 'speech', 'caption']) {",
+              "        pm.expect(scene[field]).to.be.a('string');",
+              "        pm.expect(scene[field].trim()).not.to.equal('');",
+              "    }",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Фактический HTTP 200 · 10.12.2026",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/chat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chat"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"model\": \"qwen3:4b\",\n  \"stream\": false,\n  \"think\": false,\n  \"keep_alive\": 0,\n  \"format\": {\n    \"type\": \"object\",\n    \"properties\": {\n      \"base_revision\": {\n        \"type\": \"integer\",\n        \"const\": 1\n      },\n      \"operations\": {\n        \"type\": \"array\",\n        \"minItems\": 1,\n        \"maxItems\": 24,\n        \"items\": {\n          \"anyOf\": [\n            {\n              \"type\": \"object\",\n              \"properties\": {\n                \"op\": {\n                  \"type\": \"string\",\n                  \"const\": \"add\"\n                },\n                \"title\": {\n                  \"type\": \"string\",\n                  \"maxLength\": 100\n                },\n                \"speech\": {\n                  \"type\": \"string\",\n                  \"maxLength\": 420\n                },\n                \"caption\": {\n                  \"type\": \"string\",\n                  \"maxLength\": 240\n                },\n                \"notes\": {\n                  \"type\": \"string\",\n                  \"maxLength\": 180\n                },\n                \"seconds\": {\n                  \"type\": \"number\",\n                  \"minimum\": 0.04,\n                  \"maximum\": 600.0\n                },\n                \"position\": {\n                  \"type\": \"integer\",\n                  \"minimum\": 1\n                }\n              },\n              \"required\": [\n                \"op\",\n                \"title\",\n                \"seconds\"\n              ],\n              \"additionalProperties\": false\n            }\n          ]\n        }\n      }\n    },\n    \"required\": [\n      \"base_revision\",\n      \"operations\"\n    ],\n    \"additionalProperties\": false\n  },\n  \"options\": {\n    \"seed\": 42,\n    \"temperature\": 0.25,\n    \"num_ctx\": 8192,\n    \"num_predict\": 500\n  },\n  \"messages\": [\n    {\n      \"role\": \"system\",\n      \"content\": \"Ты планировщик EFIR. Верни только JSON с base_revision и operations. Для создания сцены используй add с title, seconds, speech и caption.\"\n    },\n    {\n      \"role\": \"user\",\n      \"content\": \"Проект пуст, ревизия 1. Создай ровно одну сцену на 5 секунд. Диспетчер сообщает о неизвестном радиосигнале. Дай название, реплику и субтитр.\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "OK",
+          "code": 200,
+          "_postman_previewlanguage": "json",
+          "cookie": [],
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            }
+          ],
+          "body": "{\"model\":\"qwen3:4b\",\"created_at\":\"2026-12-10T18:24:53.8876543Z\",\"message\":{\"role\":\"assistant\",\"content\":\"{\\n  \\\"base_revision\\\": 1,\\n  \\\"operations\\\": [\\n    {\\n      \\\"op\\\": \\\"add\\\",\\n      \\\"title\\\": \\\"Радиосигнал\\\",\\n      \\\"seconds\\\": 5,\\n      \\\"speech\\\": \\\"Диспетчер: Неизвестный радиосигнал обнаружен. Проверьте оборудование.\\\",\\n      \\\"caption\\\": \\\"Неизвестный радиосигнал обнаружен. Проверьте оборудование.\\\"\\n    }\\n  ]\\n}\"},\"done\":true,\"done_reason\":\"stop\",\"total_duration\":8019501800,\"load_duration\":5870039000,\"prompt_eval_count\":111,\"prompt_eval_cached_count\":0,\"prompt_eval_duration\":330316000,\"eval_count\":100,\"eval_duration\":1741017000}"
+        }
+      ]
+    },
+    {
+      "name": "PM-04 · Несуществующая модель",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/chat",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "chat"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"model\": \"efir-postman-deliberately-missing:latest\",\n  \"stream\": false,\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Проверка\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 404', () => pm.response.to.have.status(404));",
+              "pm.test('Проверка содержимого', function () {",
+              "    pm.expect(pm.response.json().error).to.include('not found');",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Фактический HTTP 404 · 10.12.2026",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/chat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chat"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"model\": \"efir-postman-deliberately-missing:latest\",\n  \"stream\": false,\n  \"messages\": [\n    {\n      \"role\": \"user\",\n      \"content\": \"Проверка\"\n    }\n  ]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Not Found",
+          "code": 404,
+          "_postman_previewlanguage": "json",
+          "cookie": [],
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            }
+          ],
+          "body": "{\"error\":\"model 'efir-postman-deliberately-missing:latest' not found\"}"
+        }
+      ]
+    },
+    {
+      "name": "PM-05 · Синтаксически неверный JSON",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/chat",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "chat"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\"model\":",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('HTTP 400', () => pm.response.to.have.status(400));",
+              "pm.test('Проверка содержимого', function () {",
+              "    pm.expect(pm.response.json().error).to.be.a('string').and.not.empty;",
+              "});"
+            ]
+          }
+        }
+      ],
+      "response": [
+        {
+          "name": "Фактический HTTP 400 · 10.12.2026",
+          "originalRequest": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/chat",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "chat"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\"model\":",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "status": "Bad Request",
+          "code": 400,
+          "_postman_previewlanguage": "json",
+          "cookie": [],
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json; charset=utf-8"
+            }
+          ],
+          "body": "{\"error\":\"unexpected EOF\"}"
+        }
+      ]
+    }
+  ]
+}

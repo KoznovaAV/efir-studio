@@ -1,0 +1,37 @@
+:root { color-scheme: dark; --paper: #101717; --card: #172222; --edge: #31413f; --ink: #edf3ee; --quiet: #afc0b9; --mint: #a7efc7; --deep: #10261c; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; font: 16px/1.55 "Segoe UI", sans-serif; color: var(--ink); background: var(--paper); }
+main { width: min(1090px, 94vw); margin: 0 auto; padding: 54px 0 64px; }
+header { padding: 0 0 24px; border-bottom: 1px solid var(--edge); margin-bottom: 28px; }
+h1, h2, h3, p { margin: 0; }
+h1 { font-size: clamp(2rem, 5vw, 3.25rem); line-height: 1.14; letter-spacing: -.045em; }
+h2 { font-size: 1.25rem; letter-spacing: -.02em; }
+.brand { color: var(--mint); font-size: .78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .16em; margin-bottom: 8px; }
+.hint { color: var(--quiet); font-size: .91rem; margin-top: 8px; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin: 16px 0; }
+.toolbar > label { display: grid; gap: 5px; font-size: .86rem; color: var(--quiet); }
+.toolbar .grow { flex: 1 1 220px; }
+select, input, textarea, button { font: inherit; color: inherit; }
+select, input:not([type="checkbox"]):not([type="radio"]), textarea, button { border: 1px solid var(--edge); border-radius: 8px; background: #101a19; padding: 8px 11px; }
+textarea { width: 100%; resize: vertical; }
+button { cursor: pointer; }
+button:hover:enabled { border-color: var(--mint); }
+button.primary { background: var(--mint); color: var(--deep); border-color: var(--mint); font-weight: 650; }
+button:disabled { opacity: .55; cursor: default; }
+:focus-visible { outline: 2px solid var(--mint); outline-offset: 2px; }
+.panel, .sample { padding: 18px; background: var(--card); border: 1px solid var(--edge); border-radius: 12px; }
+.phrase { margin: 10px 0; font-size: 1.09rem; white-space: pre-line; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(303px, 100%), 1fr)); gap: 14px; margin: 16px 0; }
+.sample h3 { margin: 0 0 10px; font-size: 1rem; }
+audio { width: 100%; min-height: 40px; }
+.ratings { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin: 10px 0; }
+.ratings label { display: grid; gap: 4px; font-size: .76rem; color: var(--quiet); }
+.sample > label { display: block; margin-top: 6px; font-size: .85rem; color: var(--quiet); }
+.sample textarea { margin-top: 3px; }
+.tag { color: var(--mint); font-size: .82rem; }
+.gap { margin-top: 14px; }
+.line { padding: 12px 0; border-bottom: 1px solid var(--edge); }
+.line:last-child { border-bottom: 0; }
+details { margin-top: 14px; }
+a { color: var(--mint); }

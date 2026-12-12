@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="730" viewBox="0 0 1200 730" role="img" aria-labelledby="title desc">
+  <title id="title">IDEF0 A-0 — EFIR Studio</title>
+  <desc id="desc">Промпт и проект входят слева. Требования и правила входят сверху. Автор, компьютер и движки входят снизу. Ролик, проект и статусы выходят справа.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#273858"/>
+    </marker>
+  </defs>
+  <rect x="1" y="1" width="1198" height="728" fill="#fff" stroke="#bac5d5" stroke-width="2"/>
+  <g font-family="Arial, sans-serif" fill="#18273f" text-anchor="middle">
+    <text x="600" y="48" font-size="29" font-weight="bold">EFIR Studio · контекстная диаграмма</text>
+    <text x="600" y="78" font-size="17">IDEF0 · A-0 · точка зрения автора видеоролика</text>
+    <rect x="382" y="265" width="436" height="195" rx="0" fill="#f2f6fc" stroke="#273858" stroke-width="2.5"/>
+    <text x="600" y="344" font-size="29" font-weight="bold">Создать и экспортировать</text>
+    <text x="600" y="382" font-size="29" font-weight="bold">видеоролик</text>
+    <text x="791" y="440" font-size="18">0</text>
+    <g font-size="19">
+      <text x="476" y="143" font-weight="bold">C1 · Требования к ролику</text>
+      <text x="476" y="168" font-size="16">Формат, длительность, стиль</text>
+      <text x="728" y="143" font-weight="bold">C2 · Правила работы</text>
+      <text x="728" y="168" font-size="16">Настройки, подтверждения</text>
+      <text x="476" y="563" font-weight="bold">M1 · Автор и компьютер</text>
+      <text x="728" y="563" font-weight="bold">M2 · Движки и инструменты</text>
+      <text x="728" y="587" font-size="16">Ollama, TTS, FFmpeg</text>
+    </g>
+    <g font-size="19" text-anchor="start">
+      <text x="34" y="302" font-weight="bold">I1 · Промпт и материалы</text>
+      <text x="34" y="383" font-weight="bold">I2 · Исходный проект</text>
+      <text x="846" y="302" font-weight="bold">O1 · MP4 и субтитры</text>
+      <text x="846" y="383" font-weight="bold">O2 · Проект и статусы</text>
+    </g>
+    <path d="M 32 628 H 1168" fill="none" stroke="#bac5d5"/>
+    <text x="32" y="664" text-anchor="start" font-size="17">Цель: показать взаимодействие автора с EFIR Studio при создании ролика.</text>
+    <text x="1168" y="664" text-anchor="end" font-size="17">Узел A-0</text>
+  </g>
+  <g fill="none" stroke="#273858" stroke-width="2.4" marker-end="url(#arrow)">
+    <path d="M 34 319 H 382"/><path d="M 34 400 H 382"/>
+    <path d="M 476 187 V 265"/><path d="M 728 187 V 265"/>
+    <path d="M 818 319 H 1166"/><path d="M 818 400 H 1166"/>
+    <path d="M 476 539 V 460"/><path d="M 728 539 V 460"/>
+  </g>
+</svg>

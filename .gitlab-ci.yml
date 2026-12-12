@@ -140,6 +140,19 @@ container-local:
   script: ['& .\scripts\ci-local.ps1 -Stage package']
   artifacts: *image_reports
 
+publish-release:
+  stage: release
+  image: registry.gitlab.com/gitlab-org/release-cli:v0.15.0@sha256:452bfc383a1bf77045b7a4935d76014159a8e14fb3a09c2dee2d4cff46ca8b10
+  dependencies: []
+  rules:
+    - if: '$CI_COMMIT_TAG =~ /^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-rc\.[1-9][0-9]*)?$/'
+  script:
+    - sh scripts/release-notes.sh "$CI_COMMIT_TAG" > efir-release.md
+  release:
+    name: 'EFIR Studio $CI_COMMIT_TAG'
+    tag_name: '$CI_COMMIT_TAG'
+    description: './efir-release.md'
+
 publish-image:
   extends: .docker
   stage: release
